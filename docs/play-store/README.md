@@ -72,5 +72,5 @@ cd docs/play-store && "/Applications/Google Chrome.app/Contents/MacOS/Google Chr
 | Data safety | Tidak mengumpulkan data, tidak membagikan data |
 | Target audiens | 18 tahun ke atas |
 | Rating konten | Isi kuesioner; tidak ada kekerasan, judi, atau konten pengguna |
-| Kebijakan privasi | URL publik ke `www/kebijakan-privasi.html` |
+| Kebijakan privasi | https://nanangmrk.github.io/soka-mrk/www/kebijakan-privasi.html |
 | Kontak | Email developer (wajib diisi di Play Console) |

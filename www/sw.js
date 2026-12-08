@@ -1,6 +1,6 @@
 /* Service worker SOKA: semua halaman hitung tersedia offline.
    Data katalog (luar origin / folder data) selalu diambil dari jaringan. */
-var VERSI = 'soka-v1.33.0';
+var VERSI = 'soka-v1.34.0';
 var SHELL = [
   './',
   'index.html',
