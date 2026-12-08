@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SoKa: Solar Kalkulator MRK</title>
+  <meta name="description" content="Hitung kebutuhan panel surya, baterai, dan inverter untuk rumah Anda. Bisa dipakai tanpa internet.">
+  <meta name="theme-color" content="#fbf6f2">
+  <script>
+    // tema dipasang sebelum halaman tampil supaya tidak berkedip: pilihan tersimpan, kalau belum ada ikut sistem
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('soka:tema'); } catch (e) {}
+      if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#141110' : '#fbf6f2';
+    })();
+  </script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></span>
+      <div><strong>SoKa</strong><span>Solar Kalkulator MRK</span></div>
+    </div>
+    <div class="top-act">
+      <span class="net" id="net-status" aria-live="polite"></span>
+      <button type="button" class="tema-btn" id="btn-tema" aria-label="Ganti ke mode gelap">
+        <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ============ 1. BEBAN ============ -->
+    <section class="page" data-page="beban">
+      <h1>Hitung beban listrik</h1>
+      <p class="lead">Catat alat listrik di rumah, atau ukur langsung dari meteran token PLN.</p>
+
+      <div class="segmented" data-seg="mode">
+        <button type="button" data-value="rincian">Rincian alat</button>
+        <button type="button" data-value="tagihan">Cek meteran PLN</button>
+      </div>
+
+      <div class="result" data-out="beban"></div>
+
+
+      <div data-show="mode:tagihan">
+        <div class="card cek-meter">
+          <h2>Cek meteran token</h2>
+          <p class="hint top">Catat sisa kWh di meteran, lalu catat lagi ±24 jam kemudian. <a href="#tutorial">Cara mengukurnya</a></p>
+          <div class="pair">
+            <label class="field"><span>Jam awal</span><input type="time" data-bind="tagihan.jamAwal"></label>
+            <label class="field"><span>Token awal (kWh)</span><input type="number" inputmode="decimal" min="0" step="0.01" data-bind="tagihan.tokenAwal" placeholder="mis. 52,4"></label>
+          </div>
+          <div class="pair">
+            <label class="field"><span>Jam akhir</span><input type="time" data-bind="tagihan.jamAkhir"></label>
+            <label class="field"><span>Token akhir (kWh)</span><input type="number" inputmode="decimal" min="0" step="0.01" data-bind="tagihan.tokenAkhir" placeholder="mis. 47,9"></label>
+          </div>
+          <div data-out="cekMeter"></div>
+          <label class="field">
+            <span>Beban puncak (W)</span>
+            <input type="number" inputmode="decimal" min="0" data-bind="tagihan.puncak" placeholder="dari kode 47 / 09">
+            <small>Nyalakan semua perabot, ketik 47 atau 09 di meteran, catat angka wattnya.</small>
+          </label>
+        </div>
+      </div>
+
+      <div class="add-head"><h2 data-out="judulTambah">Tambah alat</h2><small>geser untuk lainnya</small></div>
+      <div class="preset-rail" id="preset-rail"></div>
+
+      <div class="card list-card">
+        <div class="list-head"><h2 data-out="judulDaftar">Alat di rumah</h2><small data-out="jumlahAlat"></small></div>
+        <p class="hint top" data-show="mode:tagihan">Kulkas, AC, pompa air dan sejenisnya butuh daya kejut saat mulai menyala. Tambahkan supaya ukuran inverter lebih tepat.</p>
+        <div id="item-list" class="item-list"></div>
+      </div>
+
+      <a class="btn btn-next" href="#sistem">Lanjut: Rancang sistem →</a>
+    </section>
+
+    <!-- ============ 2. SISTEM: topologi + panel isian ============ -->
+    <section class="page" data-page="sistem">
+      <h1>Rancang sistem</h1>
+      <p class="lead">Ukuran komponen dihitung dari beban Anda. Ketuk komponen untuk melihat atau mengubahnya.</p>
+      <div data-out="saran"></div>
+      <div class="card topo" data-out="topologi"></div>
+      <button type="button" class="btn btn-block" id="btn-simulasikan">Simulasikan sistem ini</button>
+
+      <h2 class="sec">Ringkasan</h2>
+      <div class="result" data-out="ringkasan"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="btn-share">Bagikan</button>
+        <button type="button" class="btn btn-ghost" id="btn-copy">Salin teks</button>
+        <button type="button" class="btn btn-ghost" id="btn-print">Cetak / PDF</button>
+      </div>
+      <button type="button" class="btn btn-danger-ghost btn-block" id="btn-reset">Mulai ulang dari awal</button>
+      <p class="hint center">Hasil ini perkiraan untuk perencanaan. Pemasangan sebaiknya dilakukan/diperiksa oleh teknisi listrik.</p>
+
+      <dialog class="sheet" id="sheet-baterai" aria-labelledby="judul-baterai">
+        <div class="sheet-head"><h2 id="judul-baterai">Baterai</h2><button type="button" class="sheet-x" data-close aria-label="Tutup">✕</button></div>
+        <div class="sheet-body">
+          <p class="lead">Pilih tegangan sistem dan jenis baterai yang akan dipakai.</p>
+          <div data-out="kunci"></div>
+        <div class="card ilus" data-out="ilus-baterai"></div>
+
+        <div class="card">
+          <div class="field">
+            <span>Tegangan sistem</span>
+            <div class="segmented" data-seg="sistem.voltase" data-num>
+              <button type="button" data-value="12">12 V</button>
+              <button type="button" data-value="24">24 V</button>
+              <button type="button" data-value="48">48 V</button>
+            </div>
+            <small data-out="saranV"></small>
+            <small class="isi-info" data-out="isiBaterai"></small>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Jenis baterai</span>
+              <select data-bind="baterai.tipe" id="sel-tipe-baterai"></select>
+            </label>
+            <label class="field">
+              <span>Tegangan per baterai</span>
+              <select data-bind="baterai.unitV" data-num id="sel-unitv"></select>
+            </label>
+            <div class="field">
+              <span>Kapasitas per baterai (Ah)</span>
+              <input type="number" inputmode="decimal" min="1" max="100" data-bind="baterai.unitAh">
+              <div class="chips" data-chips="baterai.unitAh" data-values="50,100"></div>
+            </div>
+            <label class="field">
+              <span>Hari cadangan (otonomi)</span>
+              <input type="number" inputmode="decimal" min="0.25" step="0.5" data-bind="baterai.hari">
+              <small>1 hari = cukup untuk semalam + mendung ringan.</small>
+            </label>
+            <label class="field">
+              <span>Porsi beban dari baterai (%)</span>
+              <input type="number" inputmode="decimal" min="0" max="100" data-bind="baterai.porsi">
+              <small>Kurangi bila banyak alat dipakai siang hari langsung dari panel.</small>
+            </label>
+            <label class="field">
+              <span>Batas pemakaian / DoD (%)</span>
+              <input type="number" inputmode="decimal" min="10" max="100" data-bind="baterai.dod" data-placeholder-out="dod">
+              <small>Kosongkan untuk nilai aman sesuai jenis baterai.</small>
+            </label>
+          </div>
+        </div>
+
+        <div class="result" data-out="baterai"></div>
+        </div>
+        <div class="sheet-foot"><button type="button" class="btn btn-block" data-close>Selesai</button></div>
+      </dialog>
+      <dialog class="sheet" id="sheet-panel" aria-labelledby="judul-panel">
+        <div class="sheet-head"><h2 id="judul-panel">Panel surya & SCC</h2><button type="button" class="sheet-x" data-close aria-label="Tutup">✕</button></div>
+        <div class="sheet-body">
+          <p class="lead">Pilih ukuran panel per lembar, kami hitung jumlahnya.</p>
+          <div data-out="kunci"></div>
+        <div class="card ilus" data-out="ilus-panel"></div>
+
+        <div class="card">
+          <div class="field">
+            <span>Ukuran panel per lembar (Wp)</span>
+            <div class="chips" data-chips="panel.wp" data-values="10,20,30,50,100,150,200,300,450,550"></div>
+            <input type="number" inputmode="decimal" min="1" data-bind="panel.wp" aria-label="Wp per panel">
+          </div>
+          <label class="field">
+            <span>Jumlah panel (lembar)</span>
+            <input type="number" inputmode="numeric" min="1" step="1" data-bind="panel.jumlah" data-placeholder-out="jumlahPanel">
+            <small>Kosongkan untuk jumlah otomatis sesuai target.</small>
+          </label>
+          <div class="form-grid">
+            <label class="field">
+              <span>Jam matahari efektif (PSH)</span>
+              <input type="number" inputmode="decimal" min="1" max="8" step="0.1" data-bind="panel.psh">
+              <small>Indonesia rata-rata 3,5–5 jam/hari. Pakai 4 bila ragu.</small>
+            </label>
+            <label class="field">
+              <span>Target dipenuhi surya (%)</span>
+              <input type="number" inputmode="decimal" min="0" max="200" data-bind="panel.cakupan">
+              <small>100% = mandiri penuh (off-grid). 50% = setengah tagihan.</small>
+            </label>
+            <div class="field">
+              <span>Jenis SCC (charge controller)</span>
+              <div class="segmented" data-seg="panel.scc">
+                <button type="button" data-value="mppt">MPPT</button>
+                <button type="button" data-value="pwm">PWM</button>
+              </div>
+              <small>MPPT ±20% lebih efisien dan wajib untuk panel besar.</small>
+            </div>
+          </div>
+          <details class="advanced">
+            <summary>Pengaturan lanjutan</summary>
+            <div class="form-grid">
+              <label class="field"><span>Faktor rugi sistem / derating (%)</span>
+                <input type="number" inputmode="decimal" min="40" max="100" data-bind="panel.derating">
+                <small>Panas, debu, kabel. Umumnya 75–85%.</small></label>
+              <label class="field"><span>Vmp panel (V)</span>
+                <input type="number" inputmode="decimal" data-bind="panel.vmp" data-placeholder-out="vmp"></label>
+              <label class="field"><span>Voc panel (V)</span>
+                <input type="number" inputmode="decimal" data-bind="panel.voc" data-placeholder-out="voc"></label>
+              <label class="field"><span>Voc maks. SCC MPPT (V)</span>
+                <input type="number" inputmode="decimal" data-bind="panel.sccMaxVoc"></label>
+            </div>
+          </details>
+        </div>
+
+        <div class="result" data-out="panel"></div>
+        </div>
+        <div class="sheet-foot"><button type="button" class="btn btn-block" data-close>Selesai</button></div>
+      </dialog>
+      <dialog class="sheet" id="sheet-inverter" aria-labelledby="judul-inverter">
+        <div class="sheet-head"><h2 id="judul-inverter">Inverter</h2><button type="button" class="sheet-x" data-close aria-label="Tutup">✕</button></div>
+        <div class="sheet-body">
+          <p class="lead">Inverter mengubah listrik DC baterai menjadi 220V AC untuk alat rumah.</p>
+        <div class="card ilus" data-out="ilus-inverter"></div>
+        <div class="card form-grid">
+          <label class="field"><span>Cadangan daya (%)</span>
+            <input type="number" inputmode="decimal" min="0" max="200" data-bind="inverter.cadangan">
+            <small>Ruang tambahan di atas beban puncak. Umumnya 20–30%.</small></label>
+          <label class="field"><span>Lonjakan start motor (× watt)</span>
+            <input type="number" inputmode="decimal" min="1" max="7" step="0.5" data-bind="inverter.lonjakan">
+            <small>Kulkas/pompa bisa 3–5× saat mulai menyala.</small></label>
+          <label class="field"><span>Efisiensi inverter (%)</span>
+            <input type="number" inputmode="decimal" min="50" max="100" data-bind="sistem.invEff"></label>
+        </div>
+        <div class="result" data-out="inverter"></div>
+        </div>
+        <div class="sheet-foot"><button type="button" class="btn btn-block" data-close>Selesai</button></div>
+      </dialog>
+    </section>
+
+    <!-- ============ 3. SIMULASI ============ -->
+    <section class="page" data-page="simulasi">
+      <h1>Simulasi</h1>
+      <p class="lead">Sudah punya panel surya? Ketuk gambar perangkat untuk mengisi, lalu lihat beban sebesar apa kuat menyala berapa lama.</p>
+      <div class="result" data-out="simulasi"></div>
+
+      <div class="card sim-scene" id="sim-scene" hidden>
+        <div data-out="simScene"></div>
+        <p class="sim-baca" id="sim-baca" aria-live="polite"></p>
+        <div class="sim-ctrl">
+          <button type="button" class="btn btn-ghost" id="btn-sim-play">Putar sehari</button>
+          <input type="range" id="sim-jam" min="0" max="23" step="1" value="0" aria-label="Jam dalam sehari">
+        </div>
+        <div class="sim-chart" data-out="simChart"></div>
+        <div class="sim-sumbu"><span>18</span><span>00</span><span>06</span><span>12</span><span>18</span></div>
+        <p class="hint">Mulai pukul 18.00 saat matahari terbenam, baterai penuh, beban dibiarkan menyala terus. Kalau baterai habis, beban diputus dan panel mengecas baterai dulu sampai 20%. Batang = isi baterai, merah = beban padam. Ketuk batang untuk melihat jam itu.</p>
+      </div>
+
+      <h2 class="sec">Perangkat Anda</h2>
+      <div class="card topo" data-out="simNodes"></div>
+      <p class="hint center">Asumsi: pemakaian dibagi rata 24 jam, panel menghasilkan ±80% dari Wp, SCC MPPT, inverter efisien 90%, baterai tidak dikosongkan melebihi batas aman (DoD).</p>
+      <dialog class="sheet" id="sheet-sim-panel" aria-labelledby="judul-sim-panel">
+        <div class="sheet-head"><h2 id="judul-sim-panel">Panel surya</h2><button type="button" class="sheet-x" data-close aria-label="Tutup">✕</button></div>
+        <div class="sheet-body">
+          <p class="lead">Panel yang sudah terpasang di rumah Anda.</p>
+          <div class="card sim">
+            <div class="pair">
+              <label class="field"><span>Daya per panel (Wp)</span><input type="number" inputmode="decimal" min="0" data-bind="simulasi.panelWp" placeholder="100"></label>
+              <label class="field"><span>Jumlah panel</span><input type="number" inputmode="numeric" min="0" data-bind="simulasi.panelJumlah" placeholder="2"></label>
+            </div>
+            <label class="field"><span>Jam matahari per hari</span><input type="number" inputmode="decimal" min="1" max="8" step="0.5" data-bind="simulasi.psh"><small>Rata-rata Indonesia ±4 jam.</small></label>
+          </div>
+        </div>
+        <div class="sheet-foot"><button type="button" class="btn btn-block" data-close>Selesai</button></div>
+      </dialog>
+      <dialog class="sheet" id="sheet-sim-baterai" aria-labelledby="judul-sim-baterai">
+        <div class="sheet-head"><h2 id="judul-sim-baterai">Baterai</h2><button type="button" class="sheet-x" data-close aria-label="Tutup">✕</button></div>
+        <div class="sheet-body">
+          <p class="lead">Baterai penyimpan listrik untuk malam hari.</p>
+          <div class="card sim">
+            <label class="field"><span>Jenis</span><select data-bind="simulasi.batTipe" id="sel-sim-tipe"></select></label>
+            <div class="trio">
+              <label class="field"><span>Volt</span><select data-bind="simulasi.batV" data-num><option value="12">12 V</option><option value="24">24 V</option><option value="48">48 V</option></select></label>
+              <label class="field"><span>Ah</span><input type="number" inputmode="decimal" min="0" data-bind="simulasi.batAh" placeholder="100"></label>
+              <label class="field"><span>Jumlah</span><input type="number" inputmode="numeric" min="0" data-bind="simulasi.batJumlah" placeholder="1"></label>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-foot"><button type="button" class="btn btn-block" data-close>Selesai</button></div>
+      </dialog>
+      <dialog class="sheet" id="sheet-sim-inverter" aria-labelledby="judul-sim-inverter">
+        <div class="sheet-head"><h2 id="judul-sim-inverter">Inverter</h2><button type="button" class="sheet-x" data-close aria-label="Tutup">✕</button></div>
+        <div class="sheet-body">
+          <p class="lead">Daya maksimal inverter, lihat di label atau buku manualnya.</p>
+          <div class="card sim">
+            <label class="field"><span>Daya inverter (W)</span><input type="number" inputmode="decimal" min="0" data-bind="simulasi.inverterW" placeholder="1000"></label>
+          </div>
+        </div>
+        <div class="sheet-foot"><button type="button" class="btn btn-block" data-close>Selesai</button></div>
+      </dialog>
+      <dialog class="sheet" id="sheet-sim-beban" aria-labelledby="judul-sim-beban">
+        <div class="sheet-head"><h2 id="judul-sim-beban">Beban rumah</h2><button type="button" class="sheet-x" data-close aria-label="Tutup">✕</button></div>
+        <div class="sheet-body">
+          <p class="lead">Pemakaian listrik rumah dalam sehari (kWh). Bisa dilihat dari halaman Beban, atau dari selisih token PLN selama 24 jam.</p>
+          <div class="card sim">
+            <label class="field"><span>Pemakaian (kWh/hari)</span><input type="number" inputmode="decimal" min="0" step="0.1" data-bind="simulasi.bebanKwh" placeholder="4"></label>
+          </div>
+          <div data-out="simDariBeban"></div>
+        </div>
+        <div class="sheet-foot"><button type="button" class="btn btn-block" data-close>Selesai</button></div>
+      </dialog>
+    </section>
+
+    <!-- ============ 4. MENU: daftar halaman tambahan ============ -->
+    <section class="page" data-page="menu">
+      <h1>Menu</h1>
+      <p class="lead">Halaman lain di SoKa.</p>
+      <nav class="menu-list" aria-label="Menu lainnya">
+        <a href="#katalog"><strong>Katalog</strong><span>Barang pilihan untuk sistem panel surya</span></a>
+        <a href="#tutorial"><strong>Tutorial</strong><span>Cara mengukur kebutuhan listrik rumah dari meteran PLN</span></a>
+        <a href="#kalkulator"><strong>Kalkulator</strong><span>Hitung Watt, kWh, Ampere, Ah, dan biaya listrik</span></a>
+        <a href="#kamus"><strong>Kamus</strong><span>Arti istilah teknis: kWh, Wp, Ampere, Ah, dan lainnya</span></a>
+      </nav>
+    </section>
+
+    <!-- ============ 4a. TUTORIAL ============ -->
+    <section class="page tutorial" data-page="tutorial">
+      <a class="back" href="#menu">‹ Menu</a>
+      <h1>Mengukur kebutuhan listrik</h1>
+      <p class="lead">Ukuran panel surya, baterai dan inverter dihitung dari kebutuhan listrik Anda, bukan dari daya meteran PLN.</p>
+
+      <div class="card">
+        <h2>Kenapa bukan dari meteran?</h2>
+        <p>Angka di meteran PLN (450 VA, 900 VA, 1.300 VA, dst) hanya batas maksimal yang boleh dipakai. Meteran tidak langsung menunjukkan berapa yang Anda pakai. Dua angka ini bisa kita ukur sendiri:</p>
+        <ol>
+          <li><b>Daya puncak (W)</b>: untuk memilih ukuran inverter.</li>
+          <li><b>Konsumsi harian (kWh)</b>: untuk menghitung panel surya dan baterai.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>1. Daya puncak untuk inverter</h2>
+        <ol>
+          <li>Nyalakan semua perabot yang biasa menyala bersamaan: lampu, kulkas, TV, kipas, pompa air, dan lainnya.</li>
+          <li>Di keypad meteran token, ketik kode <b>47</b> atau <b>09</b> lalu tekan Enter.</li>
+          <li>Layar menampilkan daya yang sedang dipakai, dalam watt. Itulah daya puncak Anda.</li>
+        </ol>
+        <p class="hint">Kode bisa berbeda tiap merek meteran. Kalau tidak muncul angka watt, coba kode yang satunya.</p>
+      </div>
+
+      <div class="card">
+        <h2>2. Konsumsi harian</h2>
+        <ol>
+          <li>Pilih jam yang mudah diingat, misalnya pukul 07.00. Catat sisa kWh di meteran.</li>
+          <li>Pakai listrik seperti biasa selama 24 jam.</li>
+          <li>Besoknya di jam yang sama, catat lagi sisa kWh.</li>
+          <li>Selisih kedua angka adalah pemakaian Anda per hari.</li>
+        </ol>
+        <p class="contoh">Contoh: pukul 07.00 sisa 52,4 kWh, besoknya pukul 07.00 sisa 47,9 kWh. Pemakaian sehari 4,5 kWh, atau ±135 kWh per bulan.</p>
+        <p class="hint">Ulangi beberapa hari lalu ambil rata-ratanya. Jangan isi token di tengah pencatatan.</p>
+      </div>
+
+      <div class="card">
+        <h2>3. Masukkan ke SoKa</h2>
+        <ol>
+          <li>Buka halaman Beban, pilih <b>Cek meteran PLN</b>.</li>
+          <li>Isi jam dan sisa token awal, lalu jam dan sisa token akhir. SoKa menghitung pemakaian per harinya.</li>
+          <li>Isi <b>Beban puncak</b> dengan angka dari kode 47 / 09.</li>
+        </ol>
+      </div>
+      <a class="btn btn-next" href="#beban">Isi di halaman Beban →</a>
+    </section>
+
+    <!-- ============ 4b. KALKULATOR ============ -->
+    <section class="page" data-page="kalkulator">
+      <a class="back" href="#menu">‹ Menu</a>
+      <h1>Kalkulator</h1>
+      <p class="lead">Ubah satuan listrik dengan cepat. Angka yang terhitung ditandai oranye.</p>
+      <div class="card kalk" data-kali="1">
+        <h2>Daya dari tegangan & arus</h2>
+        <div class="kalk-grid">
+          <label class="field"><span>Tegangan (V)</span><input type="text" inputmode="decimal" autocomplete="off" data-k="0" placeholder="220"></label>
+          <label class="field"><span>Arus (A)</span><input type="text" inputmode="decimal" autocomplete="off" data-k="1" placeholder="2"></label>
+          <label class="field"><span>Daya (W)</span><input type="text" inputmode="decimal" autocomplete="off" data-k="2" placeholder="440"></label>
+        </div>
+        <p class="hint">Watt = Volt × Ampere. Isi dua kolom, kolom ketiga terhitung otomatis.</p>
+      </div>
+      <div class="card kalk" data-kali="0.001">
+        <h2>Watt ke kWh</h2>
+        <div class="kalk-grid">
+          <label class="field"><span>Daya (W)</span><input type="text" inputmode="decimal" autocomplete="off" data-k="0" placeholder="100"></label>
+          <label class="field"><span>Lama (jam)</span><input type="text" inputmode="decimal" autocomplete="off" data-k="1" placeholder="5"></label>
+          <label class="field"><span>Energi (kWh)</span><input type="text" inputmode="decimal" autocomplete="off" data-k="2" placeholder="0,5"></label>
+        </div>
+        <p class="hint">kWh = Watt × jam ÷ 1.000. Isi dua kolom, kolom ketiga terhitung otomatis.</p>
+      </div>
+      <div class="card kalk" data-kali="1">
+        <h2>Kapasitas baterai</h2>
+        <div class="kalk-grid">
+          <label class="field"><span>Tegangan (V)</span><input type="text" inputmode="decimal" autocomplete="off" data-k="0" placeholder="48"></label>
+          <label class="field"><span>Kapasitas (Ah)</span><input type="text" inputmode="decimal" autocomplete="off" data-k="1" placeholder="100"></label>
+          <label class="field"><span>Energi (Wh)</span><input type="text" inputmode="decimal" autocomplete="off" data-k="2" placeholder="4.800"></label>
+        </div>
+        <p class="hint">Wh = Volt × Ah. Isi dua kolom, kolom ketiga terhitung otomatis.</p>
+      </div>
+      <div class="card kalk" data-kali="1">
+        <h2>Biaya listrik</h2>
+        <div class="kalk-grid">
+          <label class="field"><span>Energi (kWh)</span><input type="text" inputmode="decimal" autocomplete="off" data-k="0" placeholder="4,5"></label>
+          <label class="field"><span>Tarif (Rp/kWh)</span><input type="text" inputmode="decimal" autocomplete="off" data-k="1" placeholder="1.444"></label>
+          <label class="field"><span>Biaya (Rp)</span><input type="text" inputmode="decimal" autocomplete="off" data-k="2" placeholder="6.500"></label>
+        </div>
+        <p class="hint">Rupiah = kWh × tarif. Isi dua kolom, kolom ketiga terhitung otomatis.</p>
+      </div>
+    </section>
+
+    <!-- ============ 4c. KAMUS ============ -->
+    <section class="page" data-page="kamus">
+      <a class="back" href="#menu">‹ Menu</a>
+      <h1>Kamus</h1>
+      <p class="lead">Arti istilah teknis yang sering muncul saat merancang panel surya.</p>
+      <input type="search" class="cari-kamus" id="cari-kamus" placeholder="Cari istilah, mis. Ah" aria-label="Cari istilah">
+      <div class="card kamus">
+        <dl>
+          <div class="istilah"><dt>AC dan DC</dt><dd>Dua jenis arus listrik. DC (searah) keluar dari panel surya dan baterai. AC (bolak-balik) dipakai perabot rumah dan listrik PLN, 220&nbsp;V.</dd></div>
+          <div class="istilah"><dt>Ah (ampere-jam)</dt><dd>Kapasitas baterai. Energi baterai dalam Wh = Volt × Ah. Contoh: baterai 48 V 100 Ah menyimpan 4.800 Wh.</dd></div>
+          <div class="istilah"><dt>Ampere (A)</dt><dd>Besar arus listrik yang mengalir. Hubungannya: Watt = Volt × Ampere. Arus besar butuh kabel yang lebih tebal.</dd></div>
+          <div class="istilah"><dt>Daya kejut (lonjakan)</dt><dd>Daya sesaat yang ditarik alat bermotor (kulkas, AC, pompa) saat mulai menyala, bisa sampai 3× daya normalnya. Inverter harus kuat menahannya.</dd></div>
+          <div class="istilah"><dt>Daya puncak</dt><dd>Total watt saat semua alat menyala bersamaan. Angka ini yang menentukan ukuran inverter. Bisa dicek dengan kode 47 / 09 di meteran token.</dd></div>
+          <div class="istilah"><dt>Derating</dt><dd>Pengurangan hasil panel di lapangan karena panas, debu, bayangan, dan kabel. Panel 100 Wp biasanya menghasilkan ±75 sampai 85 W.</dd></div>
+          <div class="istilah"><dt>DoD (depth of discharge)</dt><dd>Seberapa dalam baterai boleh dikosongkan tanpa cepat rusak. LiFePO4 ±90%, aki biasa ±50%.</dd></div>
+          <div class="istilah"><dt>Inverter</dt><dd>Alat yang mengubah listrik DC dari baterai menjadi AC 220 V untuk perabot rumah.</dd></div>
+          <div class="istilah"><dt>kWh (kilowatt-jam)</dt><dd>Satuan energi yang dipakai. 1 kWh = 1.000 W selama 1 jam. Satuan ini yang tercatat di token dan tagihan PLN.</dd></div>
+          <div class="istilah"><dt>LiFePO4</dt><dd>Baterai lithium besi fosfat. Lebih mahal dari aki, tapi umurnya ±10 tahun, ringan, dan bisa dipakai sampai 90%.</dd></div>
+          <div class="istilah"><dt>MCB / sekring DC</dt><dd>Pengaman yang memutus arus saat terjadi korsleting atau beban berlebih, dipasang di antara baterai, SCC, dan inverter.</dd></div>
+          <div class="istilah"><dt>MPPT dan PWM</dt><dd>Dua jenis SCC. MPPT lebih efisien (±95%) dan bisa memakai panel bertegangan tinggi. PWM lebih murah, tapi tegangan panel harus mendekati tegangan baterai.</dd></div>
+          <div class="istilah"><dt>Off-grid, on-grid, hybrid</dt><dd>Off-grid: mandiri dengan baterai, tanpa PLN. On-grid: tanpa baterai, terhubung ke PLN. Hybrid: memakai baterai dan tetap tersambung PLN.</dd></div>
+          <div class="istilah"><dt>PSH (jam matahari puncak)</dt><dd>Jumlah jam per hari yang setara sinar matahari penuh. Di Indonesia rata-rata ±4 jam, walau matahari bersinar lebih lama.</dd></div>
+          <div class="istilah"><dt>Pure sine wave</dt><dd>Inverter dengan gelombang listrik halus seperti PLN. Wajib untuk alat bermotor dan elektronik sensitif.</dd></div>
+          <div class="istilah"><dt>SCC (solar charge controller)</dt><dd>Pengatur pengisian dari panel surya ke baterai supaya baterai tidak kelebihan atau kekurangan cas.</dd></div>
+          <div class="istilah"><dt>Seri dan paralel</dt><dd>Seri menjumlahkan tegangan (dua baterai 12 V jadi 24 V). Paralel menjumlahkan kapasitas atau arus (dua baterai 100 Ah jadi 200 Ah).</dd></div>
+          <div class="istilah"><dt>VA (volt-ampere)</dt><dd>Daya terpasang di meteran PLN, misalnya 900 VA atau 1.300 VA. Ini batas maksimal, bukan pemakaian Anda.</dd></div>
+          <div class="istilah"><dt>Vmp dan Voc</dt><dd>Tegangan panel. Vmp saat panel bekerja paling optimal. Voc saat panel tidak dibebani, angkanya lebih tinggi dan tidak boleh melebihi batas SCC.</dd></div>
+          <div class="istilah"><dt>Volt (V)</dt><dd>Tegangan listrik. Sistem panel surya rumah biasanya 12 V, 24 V, atau 48 V. Makin tinggi, makin kecil arus dan kabelnya.</dd></div>
+          <div class="istilah"><dt>Watt (W)</dt><dd>Daya, yaitu besar listrik yang dipakai alat saat menyala. Contoh: lampu LED 9 W, kulkas 90 W.</dd></div>
+          <div class="istilah"><dt>Wh (watt-jam)</dt><dd>Energi yang terpakai. Watt × lama menyala. Lampu 10 W menyala 5 jam = 50 Wh.</dd></div>
+          <div class="istilah"><dt>Wp (watt peak)</dt><dd>Daya maksimal panel surya pada kondisi uji pabrik (sinar 1.000 W/m², suhu 25°C). Di lapangan hasilnya lebih kecil.</dd></div>
+        </dl>
+        <p class="empty" id="kamus-kosong" hidden>Istilah tidak ditemukan.</p>
+      </div>
+    </section>
+
+    <!-- ============ 4c. KATALOG (online) ============ -->
+    <section class="page" data-page="katalog">
+      <a class="back" href="#menu">‹ Menu</a>
+      <h1>Katalog</h1>
+      <p class="lead" data-out="katalog-desc">Barang pilihan yang sudah saya pakai sendiri. <span class="badge">Butuh internet</span></p>
+      <div data-out="katalog"></div>
+      <button type="button" class="btn btn-ghost btn-block" id="btn-reload-kat">Muat ulang katalog</button>
+    </section>
+  </main>
+
+  <!-- dokumen RAP: hanya muncul saat dicetak -->
+  <article class="rap" id="rap" data-out="rap"></article>
+
+  <nav class="tabbar" aria-label="Menu utama">
+    <span class="tab-ind" aria-hidden="true"></span>
+    <a href="#beban" data-tab="beban">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Beban</span></a>
+    <a href="#sistem" data-tab="sistem">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><path d="M10 6h4M17.5 9v6M14 18h-4"/></svg><span>Sistem</span></a>
+    <a href="#simulasi" data-tab="simulasi">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M12 5V3M9 2h6"/></svg><span>Simulasi</span></a>
+    <a href="#menu" data-tab="menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Menu</span></a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/ilustrasi.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

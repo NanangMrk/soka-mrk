@@ -1,0 +1,453 @@
+{
+  "versi": 1,
+  "diperbarui": "2026-12-03",
+  "catatan": "Harga adalah CONTOH kisaran estimasi pasar online, bukan harga resmi — perbarui file ini secara berkala. Selalu bandingkan beberapa toko dan cek garansi.",
+  "toko_cari": [
+    {
+      "nama": "Tokopedia",
+      "url": "https://www.tokopedia.com/search?st=product&q={q}"
+    },
+    {
+      "nama": "Shopee",
+      "url": "https://shopee.co.id/search?keyword={q}"
+    }
+  ],
+  "produk": {
+    "panel": [
+      {
+        "nama": "Panel surya monocrystalline 10 Wp",
+        "wp": 10,
+        "harga_min": 90000,
+        "harga_maks": 150000
+      },
+      {
+        "nama": "Panel surya monocrystalline 20 Wp",
+        "wp": 20,
+        "harga_min": 150000,
+        "harga_maks": 250000
+      },
+      {
+        "nama": "Panel surya monocrystalline 30 Wp",
+        "wp": 30,
+        "harga_min": 200000,
+        "harga_maks": 330000
+      },
+      {
+        "nama": "Panel surya monocrystalline 50 Wp",
+        "wp": 50,
+        "harga_min": 300000,
+        "harga_maks": 500000
+      },
+      {
+        "nama": "Solana Mono 12V 100 Wp Silver SNI",
+        "wp": 100,
+        "harga_min": 550000,
+        "harga_maks": 900000,
+        "link": "https://s.shopee.co.id/907Em8rwDV",
+        "toko": "Pilihan NanangMrk di Shopee"
+      },
+      {
+        "nama": "Panel surya monocrystalline 150 Wp",
+        "wp": 150,
+        "harga_min": 800000,
+        "harga_maks": 1300000
+      },
+      {
+        "nama": "Panel surya monocrystalline 200 Wp",
+        "wp": 200,
+        "harga_min": 1000000,
+        "harga_maks": 1600000
+      },
+      {
+        "nama": "Panel surya monocrystalline 300 Wp",
+        "wp": 300,
+        "harga_min": 1400000,
+        "harga_maks": 2200000
+      },
+      {
+        "nama": "Panel surya monocrystalline 450 Wp",
+        "wp": 450,
+        "harga_min": 1800000,
+        "harga_maks": 2800000,
+        "catatan": "Panel besar: wajib SCC MPPT."
+      },
+      {
+        "nama": "Solana 550 Wp Mono (panel saja)",
+        "wp": 550,
+        "harga_min": 2200000,
+        "harga_maks": 3300000,
+        "catatan": "Panel besar: wajib SCC MPPT, ukuran ±2,3 m × 1,1 m.",
+        "link": "https://s.shopee.co.id/5AuWDAj8DY",
+        "toko": "Pilihan NanangMrk di Shopee"
+      }
+    ],
+    "baterai": [
+      {
+        "nama": "Baterai LiFePO4 12V 50Ah",
+        "tipe": "lifepo4",
+        "v": 12,
+        "ah": 50,
+        "harga_min": 1600000,
+        "harga_maks": 2500000
+      },
+      {
+        "nama": "Baterai LiFePO4 12V 100Ah",
+        "tipe": "lifepo4",
+        "v": 12,
+        "ah": 100,
+        "harga_min": 2800000,
+        "harga_maks": 4500000,
+        "catatan": "Pastikan ada BMS bawaan."
+      },
+      {
+        "nama": "Baterai LiFePO4 12V 200Ah",
+        "tipe": "lifepo4",
+        "v": 12,
+        "ah": 200,
+        "harga_min": 5500000,
+        "harga_maks": 8000000
+      },
+      {
+        "nama": "Baterai LiFePO4 24V 100Ah",
+        "tipe": "lifepo4",
+        "v": 24,
+        "ah": 100,
+        "harga_min": 5500000,
+        "harga_maks": 8500000
+      },
+      {
+        "nama": "Baterai LiFePO4 24V 200Ah",
+        "tipe": "lifepo4",
+        "v": 24,
+        "ah": 200,
+        "harga_min": 10000000,
+        "harga_maks": 15000000
+      },
+      {
+        "nama": "Baterai LiFePO4 48V 100Ah",
+        "tipe": "lifepo4",
+        "v": 48,
+        "ah": 100,
+        "harga_min": 10000000,
+        "harga_maks": 16000000,
+        "catatan": "Model rak/server rack, bisa komunikasi dengan inverter hybrid."
+      },
+      {
+        "nama": "Baterai LiFePO4 48V 200Ah",
+        "tipe": "lifepo4",
+        "v": 48,
+        "ah": 200,
+        "harga_min": 19000000,
+        "harga_maks": 28000000
+      },
+      {
+        "nama": "Aki AGM deep cycle 12V 50Ah",
+        "tipe": "agm",
+        "v": 12,
+        "ah": 50,
+        "harga_min": 900000,
+        "harga_maks": 1400000
+      },
+      {
+        "nama": "Aki AGM deep cycle 12V 100Ah",
+        "tipe": "agm",
+        "v": 12,
+        "ah": 100,
+        "harga_min": 1700000,
+        "harga_maks": 2600000
+      },
+      {
+        "nama": "Aki AGM deep cycle 12V 150Ah",
+        "tipe": "agm",
+        "v": 12,
+        "ah": 150,
+        "harga_min": 2500000,
+        "harga_maks": 3800000
+      },
+      {
+        "nama": "Aki AGM deep cycle 12V 200Ah",
+        "tipe": "agm",
+        "v": 12,
+        "ah": 200,
+        "harga_min": 3200000,
+        "harga_maks": 4800000
+      },
+      {
+        "nama": "Aki Gel deep cycle 12V 100Ah",
+        "tipe": "gel",
+        "v": 12,
+        "ah": 100,
+        "harga_min": 2000000,
+        "harga_maks": 3000000
+      },
+      {
+        "nama": "Aki Gel deep cycle 12V 200Ah",
+        "tipe": "gel",
+        "v": 12,
+        "ah": 200,
+        "harga_min": 3800000,
+        "harga_maks": 5500000
+      },
+      {
+        "nama": "Aki basah (flooded) 12V 100Ah",
+        "tipe": "flooded",
+        "v": 12,
+        "ah": 100,
+        "harga_min": 1200000,
+        "harga_maks": 1800000,
+        "catatan": "Perlu cek air aki rutin & ruang berventilasi."
+      }
+    ],
+    "inverter": [
+      {
+        "nama": "Inverter pure sine wave 300W 12V",
+        "watt": 300,
+        "v": 12,
+        "harga_min": 500000,
+        "harga_maks": 900000
+      },
+      {
+        "nama": "Inverter pure sine wave 500W 12V",
+        "watt": 500,
+        "v": 12,
+        "harga_min": 700000,
+        "harga_maks": 1200000
+      },
+      {
+        "nama": "Inverter pure sine wave 1000W 12V",
+        "watt": 1000,
+        "v": 12,
+        "harga_min": 1300000,
+        "harga_maks": 2200000
+      },
+      {
+        "nama": "Inverter pure sine wave 1500W 12V",
+        "watt": 1500,
+        "v": 12,
+        "harga_min": 1900000,
+        "harga_maks": 3000000
+      },
+      {
+        "nama": "Inverter pure sine wave 2000W 12V",
+        "watt": 2000,
+        "v": 12,
+        "harga_min": 2500000,
+        "harga_maks": 4000000
+      },
+      {
+        "nama": "Inverter pure sine wave 500W 24V",
+        "watt": 500,
+        "v": 24,
+        "harga_min": 750000,
+        "harga_maks": 1300000
+      },
+      {
+        "nama": "Inverter pure sine wave 1000W 24V",
+        "watt": 1000,
+        "v": 24,
+        "harga_min": 1400000,
+        "harga_maks": 2300000
+      },
+      {
+        "nama": "Inverter pure sine wave 2000W 24V",
+        "watt": 2000,
+        "v": 24,
+        "harga_min": 2600000,
+        "harga_maks": 4200000
+      },
+      {
+        "nama": "Inverter pure sine wave 3000W 24V",
+        "watt": 3000,
+        "v": 24,
+        "harga_min": 3600000,
+        "harga_maks": 5800000
+      },
+      {
+        "nama": "Inverter hybrid 3000W 24V (MPPT bawaan)",
+        "watt": 3000,
+        "v": 24,
+        "harga_min": 4500000,
+        "harga_maks": 7500000,
+        "catatan": "Sudah termasuk SCC MPPT — SCC terpisah tidak perlu."
+      },
+      {
+        "nama": "Inverter pure sine wave 3000W 48V",
+        "watt": 3000,
+        "v": 48,
+        "harga_min": 3800000,
+        "harga_maks": 6000000
+      },
+      {
+        "nama": "Inverter hybrid 5000W 48V (MPPT bawaan)",
+        "watt": 5000,
+        "v": 48,
+        "harga_min": 6000000,
+        "harga_maks": 9500000,
+        "catatan": "Sudah termasuk SCC MPPT — SCC terpisah tidak perlu."
+      },
+      {
+        "nama": "Inverter hybrid 8000W 48V (MPPT bawaan)",
+        "watt": 8000,
+        "v": 48,
+        "harga_min": 10000000,
+        "harga_maks": 15000000
+      },
+      {
+        "nama": "Inverter hybrid 10000W 48V (MPPT bawaan)",
+        "watt": 10000,
+        "v": 48,
+        "harga_min": 13000000,
+        "harga_maks": 19000000
+      }
+    ],
+    "scc": [
+      {
+        "nama": "SCC PWM 10A 12/24V",
+        "tipe": "pwm",
+        "a": 10,
+        "v": [
+          12,
+          24
+        ],
+        "maks_voc": 50,
+        "harga_min": 60000,
+        "harga_maks": 150000
+      },
+      {
+        "nama": "SCC PWM 20A 12/24V",
+        "tipe": "pwm",
+        "a": 20,
+        "v": [
+          12,
+          24
+        ],
+        "maks_voc": 50,
+        "harga_min": 100000,
+        "harga_maks": 250000
+      },
+      {
+        "nama": "SCC PWM 30A 12/24V",
+        "tipe": "pwm",
+        "a": 30,
+        "v": [
+          12,
+          24
+        ],
+        "maks_voc": 50,
+        "harga_min": 150000,
+        "harga_maks": 350000
+      },
+      {
+        "nama": "SCC PWM 60A 12/24V",
+        "tipe": "pwm",
+        "a": 60,
+        "v": [
+          12,
+          24
+        ],
+        "maks_voc": 50,
+        "harga_min": 300000,
+        "harga_maks": 700000
+      },
+      {
+        "nama": "SCC MPPT 20A 12/24V (Voc 100V)",
+        "tipe": "mppt",
+        "a": 20,
+        "v": [
+          12,
+          24
+        ],
+        "maks_voc": 100,
+        "harga_min": 800000,
+        "harga_maks": 1400000
+      },
+      {
+        "nama": "SCC MPPT 30A 12/24V (Voc 100V)",
+        "tipe": "mppt",
+        "a": 30,
+        "v": [
+          12,
+          24
+        ],
+        "maks_voc": 100,
+        "harga_min": 1100000,
+        "harga_maks": 1800000
+      },
+      {
+        "nama": "SCC MPPT 40A 12/24/48V (Voc 150V)",
+        "tipe": "mppt",
+        "a": 40,
+        "v": [
+          12,
+          24,
+          48
+        ],
+        "maks_voc": 150,
+        "harga_min": 1400000,
+        "harga_maks": 2300000
+      },
+      {
+        "nama": "SCC MPPT 60A 12/24/48V (Voc 150V)",
+        "tipe": "mppt",
+        "a": 60,
+        "v": [
+          12,
+          24,
+          48
+        ],
+        "maks_voc": 150,
+        "harga_min": 2000000,
+        "harga_maks": 3500000
+      },
+      {
+        "nama": "SCC MPPT 80A 12/24/48V (Voc 150V)",
+        "tipe": "mppt",
+        "a": 80,
+        "v": [
+          12,
+          24,
+          48
+        ],
+        "maks_voc": 150,
+        "harga_min": 3000000,
+        "harga_maks": 4800000
+      },
+      {
+        "nama": "SCC MPPT 100A 12/24/48V (Voc 250V)",
+        "tipe": "mppt",
+        "a": 100,
+        "v": [
+          12,
+          24,
+          48
+        ],
+        "maks_voc": 250,
+        "harga_min": 3800000,
+        "harga_maks": 6000000
+      }
+    ],
+    "aksesoris": [
+      {
+        "nama": "Kabel PV 4 mm² merah-hitam (±20 m)",
+        "qty": 1,
+        "kata_kunci": "kabel pv 4mm solar",
+        "harga_min": 250000,
+        "harga_maks": 450000
+      },
+      {
+        "nama": "Konektor MC4 (pasang)",
+        "qty": 4,
+        "kata_kunci": "konektor mc4",
+        "harga_min": 10000,
+        "harga_maks": 25000
+      },
+      {
+        "nama": "MCB DC + box panel",
+        "qty": 1,
+        "kata_kunci": "mcb dc box panel surya",
+        "harga_min": 150000,
+        "harga_maks": 400000
+      }
+    ]
+  }
+}

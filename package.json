@@ -1,0 +1,21 @@
+{
+  "name": "soka-mrk",
+  "version": "1.0.0",
+  "description": "SoKa (Solar Kalkulator MRK): kalkulator kebutuhan panel surya, baterai, dan inverter (PWA + APK Android)",
+  "private": true,
+  "scripts": {
+    "test": "node tests/calc.test.js",
+    "serve": "npx --yes serve . -l 8080",
+    "android:init": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0"
+  }
+}

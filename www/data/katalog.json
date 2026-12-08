@@ -1,0 +1,46 @@
+{
+  "versi": 1,
+  "diperbarui": "2026-12-03",
+  "judul": "Rekomendasi Barang NanangMrk",
+  "deskripsi": "Kumpulan barang yang aku beli lur, monggo kalian pilih.",
+  "sumber": "https://collshp.com/nanangmrk",
+  "kategori": ["Solar Panel", "Starlink", "Access Point & Router", "Mikrotik", "Modem", "OpenWrt"],
+  "produk": [
+    {
+      "nama": "Solar panel surya cell Solana 550wp 550 wp MONO - Panel saja",
+      "kategori": "Solar Panel",
+      "gambar": "https://mms.img.susercontent.com/sg-11134201-8259g-mvxawnlyhx4w44",
+      "link": "https://s.shopee.co.id/5AuWDAj8DY"
+    },
+    {
+      "nama": "SOLANA MONOCRYSTALINE SOLAR PANEL - MONO 12V 100WATT 100 WP SOLAR PANEL 100WP SILVER SNI",
+      "kategori": "Solar Panel",
+      "gambar": "https://mms.img.susercontent.com/id-11134207-7rasj-m3k7d9vu92zz45",
+      "link": "https://s.shopee.co.id/907Em8rwDV"
+    },
+    {
+      "nama": "EG 105GWT Wireless Router WiFi5 1267Mbp Ruijie Reyee RG EG105GWT wi-fi5 wifi 5 eg105",
+      "kategori": "Access Point & Router",
+      "gambar": "https://mms.img.susercontent.com/id-11134207-7rbkc-m7bo8km2zqp8ce",
+      "link": "https://s.shopee.co.id/805yQ41Hoe"
+    },
+    {
+      "nama": "STARLINK ROUTER WIFI SATELIT",
+      "kategori": "Starlink",
+      "gambar": "https://mms.img.susercontent.com/id-11134207-7r98t-lxf6tmg81jt6ab",
+      "link": "https://s.shopee.co.id/6V4ChF5r7I"
+    },
+    {
+      "nama": "Starlink Ethernet Adapter Yaoseng Yaosheng 150W 2-in-1 PoE injektor",
+      "kategori": "Starlink",
+      "gambar": "https://down-bs-id.img.susercontent.com/id-11134207-7r98w-lxxj4ttzvrby22",
+      "link": "https://s.shopee.co.id/7zt0TubYog"
+    },
+    {
+      "nama": "STARLINK ETHERNET LAN ADAPTER ORIGINAL",
+      "kategori": "Starlink",
+      "gambar": "https://down-bs-id.img.susercontent.com/id-11134207-7r991-lvykghf3eo2j90",
+      "link": "https://s.shopee.co.id/6ARMISoxXn"
+    }
+  ]
+}

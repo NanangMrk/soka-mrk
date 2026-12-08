@@ -1,0 +1,8 @@
+{
+  "appId": "com.mrk.soka",
+  "appName": "SoKa",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#fbf6f2"
+  }
+}

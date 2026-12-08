@@ -1,0 +1,10 @@
+node_modules/
+android/app/build/
+android/.gradle/
+android/local.properties
+*.keystore
+*.jks
+keystore.properties
+.DS_Store
+Claude outputs/
+.claude/
