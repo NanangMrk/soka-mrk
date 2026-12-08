@@ -54,7 +54,7 @@ Hasil hitungan adalah perkiraan untuk perencanaan. Untuk pemasangan, tetap konsu
 |---|---|
 | Ikon 512×512 | `www/icons/icon-512.png` |
 | Feature graphic 1024×500 | `docs/play-store/feature-graphic.png` |
-| Screenshot ponsel (8 buah, 750×1500) | `docs/play-store/screenshots/` |
+| Screenshot ponsel (8 buah, 1080×1920, 9:16) | `docs/play-store/screenshots/` |
 
 Feature graphic dibuat dari `feature-graphic.html`. Untuk membuat ulang setelah diubah:
 
