@@ -7,6 +7,11 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Tanda tangan rilis dibaca dari android/keystore.properties (tidak di-commit).
+def kunciFile = rootProject.file('keystore.properties')
+def kunci = new Properties()
+if (kunciFile.exists()) kunci.load(new FileInputStream(kunciFile))
+
 android {
     namespace = "com.mrk.soka"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,9 +27,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (kunciFile.exists()) {
+                storeFile file(kunci['storeFile'])
+                storePassword kunci['storePassword']
+                keyAlias kunci['keyAlias']
+                keyPassword kunci['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            signingConfig signingConfigs.release
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
